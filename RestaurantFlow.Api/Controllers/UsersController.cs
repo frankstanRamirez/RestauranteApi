@@ -177,6 +177,10 @@ public class UsersController : ControllerBase
             if (string.IsNullOrWhiteSpace(dto.Name))
                 return BadRequest(new { message = "El nombre es requerido" });
 
+            var changePassword = !string.IsNullOrWhiteSpace(dto.Password);
+            if (changePassword && dto.Password!.Length < 6)
+                return BadRequest(new { message = "La contraseña debe tener al menos 6 caracteres" });
+
             var restaurantId = GetRestaurantId();
 
             var user = await _context.Users
@@ -193,6 +197,8 @@ public class UsersController : ControllerBase
             user.Name = dto.Name;
             user.Role = dto.Role;
             user.IsActive = dto.IsActive;
+            if (changePassword)
+                user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password);
 
             _context.Users.Update(user);
             await _context.SaveChangesAsync();
