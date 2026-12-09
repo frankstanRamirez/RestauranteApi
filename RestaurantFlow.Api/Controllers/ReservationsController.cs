@@ -282,8 +282,6 @@ public class ReservationsController : ControllerBase
                            r.ReservationDate >= startDate &&
                            r.ReservationDate <= endDate &&
                            (r.Status == ReservationStatus.PENDING || r.Status == ReservationStatus.CONFIRMED))
-                .OrderBy(r => r.ReservationDate)
-                .ThenBy(r => r.StartTime)
                 .Select(r => new ReservationDto
                 {
                     Id = r.Id,
@@ -302,6 +300,9 @@ public class ReservationsController : ControllerBase
                     CreatedAt = r.CreatedAt
                 })
                 .ToListAsync();
+
+            // SQLite no soporta ORDER BY sobre TimeSpan: se ordena en memoria.
+            upcoming = upcoming.OrderBy(r => r.ReservationDate).ThenBy(r => r.StartTime).ToList();
 
             return Ok(upcoming);
         }

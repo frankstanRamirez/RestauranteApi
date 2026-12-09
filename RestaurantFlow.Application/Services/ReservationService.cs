@@ -21,11 +21,14 @@ public class ReservationService : IReservationService
         var reservations = await _context.Reservations
             .Include(r => r.Table)
             .Where(r => r.RestaurantId == restaurantId)
-            .OrderByDescending(r => r.ReservationDate)
-            .ThenBy(r => r.StartTime)
             .ToListAsync();
 
-        return reservations.Select(MapToDto).ToList();
+        // SQLite no soporta ORDER BY sobre TimeSpan: se ordena en memoria.
+        return reservations
+            .OrderByDescending(r => r.ReservationDate)
+            .ThenBy(r => r.StartTime)
+            .Select(MapToDto)
+            .ToList();
     }
 
     public async Task<ReservationDto?> GetReservationByIdAsync(int id, int restaurantId)
@@ -63,15 +66,16 @@ public class ReservationService : IReservationService
         }
 
         // Validar que no haya solapamiento
-        var hasOverlap = await _context.Reservations
-            .AnyAsync(r => r.RestaurantId == restaurantId &&
-                          r.TableId == dto.TableId &&
-                          r.ReservationDate.Date == dto.ReservationDate.Date &&
-                          r.Status != ReservationStatus.CANCELLED &&
-                          r.Status != ReservationStatus.COMPLETED &&
-                          ((dto.StartTime >= r.StartTime && dto.StartTime < r.EndTime) ||
-                           (dto.EndTime > r.StartTime && dto.EndTime <= r.EndTime) ||
-                           (dto.StartTime <= r.StartTime && dto.EndTime >= r.EndTime)));
+        // SQLite no puede comparar TimeSpan en SQL: se traen las reservas del día y se compara en memoria.
+        var sameDay = await _context.Reservations
+            .Where(r => r.RestaurantId == restaurantId &&
+                        r.TableId == dto.TableId &&
+                        r.ReservationDate.Date == dto.ReservationDate.Date &&
+                        r.Status != ReservationStatus.CANCELLED &&
+                        r.Status != ReservationStatus.COMPLETED)
+            .ToListAsync();
+
+        var hasOverlap = sameDay.Any(r => dto.StartTime < r.EndTime && dto.EndTime > r.StartTime);
 
         if (hasOverlap)
             throw new Exception("Ya existe una reserva en ese horario para esta mesa");
