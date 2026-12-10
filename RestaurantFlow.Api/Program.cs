@@ -73,12 +73,23 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddAuthorization();
 
-// CORS - Configurado para SignalR
+// CORS - Orígenes locales + los de la variable de entorno Cors__Origins
+// (separados por coma; admite comodín de subdominio, ej. https://*.vercel.app)
+var corsOrigins = new List<string>
+{
+    "http://localhost:3000", "https://localhost:3000", "http://localhost:5173",
+    "https://localhost:5173", "http://localhost:5174", "https://localhost:5174"
+};
+corsOrigins.AddRange((builder.Configuration["Cors:Origins"] ?? "")
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+    .Select(o => o.TrimEnd('/')));
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
     {
-        policy.WithOrigins("http://localhost:3000", "https://localhost:3000", "http://localhost:5173", "https://localhost:5173", "http://localhost:5174", "https://localhost:5174")
+        policy.WithOrigins(corsOrigins.ToArray())
+              .SetIsOriginAllowedToAllowWildcardSubdomains()
               .AllowAnyMethod()
               .AllowAnyHeader()
               .AllowCredentials(); // Necesario para SignalR
