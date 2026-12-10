@@ -1,0 +1,16 @@
+## .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+## Base de datos local
+*.db
+*.db-shm
+*.db-wal
+
+## Documentos personales que no son del proyecto
+/*.pdf
+/*.docx
+/*.zip

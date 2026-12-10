@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: restaurantflow-api
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /swagger/index.html
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: Jwt__Key
+        generateValue: true
+      - key: Cors__Origins
+        value: https://*.vercel.app
