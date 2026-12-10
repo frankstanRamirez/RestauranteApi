@@ -8,7 +8,8 @@ using RestaurantFlow.Infrastructure.Data;
 
 namespace RestaurantFlow.Api.Controllers;
 
-[Authorize(Roles = "CASHIER,ADMIN")]
+// El mesero también cobra en la mesa
+[Authorize(Roles = "CASHIER,ADMIN,WAITER")]
 [ApiController]
 [Route("api/[controller]")]
 public class PaymentsController : ControllerBase
