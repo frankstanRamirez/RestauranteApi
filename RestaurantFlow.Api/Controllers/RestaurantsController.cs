@@ -6,7 +6,8 @@ using RestaurantFlow.Infrastructure.Data;
 
 namespace RestaurantFlow.Api.Controllers;
 
-[Authorize(Roles = "ADMIN")]
+// Leer: cualquier usuario autenticado (se usa en el ticket). Editar: solo ADMIN.
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public class RestaurantsController : ControllerBase
@@ -56,6 +57,7 @@ public class RestaurantsController : ControllerBase
     /// Update restaurant info
     /// </summary>
     [HttpPut]
+    [Authorize(Roles = "ADMIN")]
     public async Task<IActionResult> UpdateRestaurant([FromBody] RestaurantDto dto)
     {
         var restaurantId = GetRestaurantId();
